@@ -1,8 +1,8 @@
 # IB9SR0 Individual Assignment — Student 5791377
 
 Reusable bronze / silver / gold pipeline for the fictional community-library
-dataset (calendar year 2025, layout variant D: `loans` carries the branch
-**name** in column `branch` rather than `branch_id`).
+dataset (calendar year 2025; per my data dictionary, `loans` carries the branch
+**name** in column `branch`, which joins to `branches.branch_name`).
 
 > Staged build. This README is completed layer by layer as the pipeline is
 > committed; the sections below describe what is present at each stage.

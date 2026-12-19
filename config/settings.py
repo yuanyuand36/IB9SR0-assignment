@@ -14,7 +14,7 @@ BRONZE_DIR = ROOT_DIR / "data" / "processed" / "bronze"
 SILVER_DIR = ROOT_DIR / "data" / "processed" / "silver"
 GOLD_DIR = ROOT_DIR / "data" / "processed" / "gold"
 
-# Raw files as exported by the generator (variant D: loans carries branch name)
+# Raw files as exported for this student ID (loans holds the branch name in column branch)
 RAW_FILES = ["branches", "members", "items", "loans"]
 
 # Baseline row counts recorded from the generated dataset (pre-cleaning).
@@ -25,7 +25,7 @@ EXPECTED_RAW_ROWS = {
     "loans": 6060,
 }
 
-# Variant D layout: loans holds the branch NAME in column "branch" (not id).
+# My layout: loans holds the branch NAME in column "branch" (not an id).
 LOANS_BRANCH_COL = "branch"
 
 # ------------------------------------------------------------------ reference

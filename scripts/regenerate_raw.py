@@ -20,8 +20,8 @@ from config.settings import STUDENT_ID, RAW_DIR  # noqa: E402
 
 def main() -> None:
     RAW_DIR.mkdir(parents=True, exist_ok=True)
-    out_dir, variant = generate(STUDENT_ID, out_dir=str(RAW_DIR), quiet=True)
-    print(f"Generated variant {variant} dataset for {STUDENT_ID} -> {out_dir}")
+    out_dir, _ = generate(STUDENT_ID, out_dir=str(RAW_DIR), quiet=True)
+    print(f"Generated dataset for {STUDENT_ID} -> {out_dir}")
 
 
 if __name__ == "__main__":
