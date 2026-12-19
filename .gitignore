@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.vscode/
+.DS_Store
+data/processed/
+marker_lists/
+
+# Tableau workbook artifacts (built in Tableau Desktop; screenshots committed separately)
+*.twb
+*.twbx
+*.twbr
+.~Book1*
