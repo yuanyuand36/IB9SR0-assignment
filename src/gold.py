@@ -8,6 +8,8 @@ G4 fines_by_branch_category     - fines by branch and category
 """
 from __future__ import annotations
 
+from pathlib import Path
+
 import pandas as pd
 
 from config.settings import G1_MONTH_BRANCH, G2_LATE_BRANCH, G2_LATE_MONTH, G3_CATEGORY_TYPE, G4_FINES, GOLD_DIR, UNKNOWN_CATEGORY
@@ -24,12 +26,15 @@ def _enrich(loans: pd.DataFrame, items: pd.DataFrame, branches: pd.DataFrame) ->
     return df
 
 
-def build_gold(tables: dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
+def build_gold(
+    tables: dict[str, pd.DataFrame],
+    out_dir: Path = GOLD_DIR,
+) -> dict[str, pd.DataFrame]:
     loans = tables["loans"]
     items = tables["items"]
     branches = tables["branches"]
     df = _enrich(loans, items, branches)
-    GOLD_DIR.mkdir(parents=True, exist_ok=True)
+    out_dir.mkdir(parents=True, exist_ok=True)
 
     # ---- G1: loans by month x branch
     g1 = (
@@ -37,7 +42,7 @@ def build_gold(tables: dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
         .agg(loans=("loan_id", "count"))
         .sort_values(["month", "branch_id"])
     )
-    g1.to_csv(GOLD_DIR / G1_MONTH_BRANCH, index=False)
+    g1.to_csv(out_dir / G1_MONTH_BRANCH, index=False)
 
     # ---- G2: late share among valid returns, by branch and by month
     valid = df[df["valid_return"]]
@@ -52,10 +57,10 @@ def build_gold(tables: dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
         return g.sort_values(group_cols)
 
     g2b = late_by(["branch_id", "branch_name"])
-    g2b.to_csv(GOLD_DIR / G2_LATE_BRANCH, index=False)
+    g2b.to_csv(out_dir / G2_LATE_BRANCH, index=False)
 
     g2m = late_by(["month"])
-    g2m.to_csv(GOLD_DIR / G2_LATE_MONTH, index=False)
+    g2m.to_csv(out_dir / G2_LATE_MONTH, index=False)
 
     # ---- G3: loans by category x type
     g3 = (
@@ -63,7 +68,7 @@ def build_gold(tables: dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
         .agg(loans=("loan_id", "count"))
         .sort_values(["category", "item_type"])
     )
-    g3.to_csv(GOLD_DIR / G3_CATEGORY_TYPE, index=False)
+    g3.to_csv(out_dir / G3_CATEGORY_TYPE, index=False)
 
     # ---- G4: fines by branch x category
     # Negative fines and fines above the cap are excluded from the total;
@@ -78,7 +83,7 @@ def build_gold(tables: dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
     )
     g4["total_fine_gbp"] = g4["total_fine_gbp"].round(2)
     g4 = g4.sort_values(["branch_id", "category"])
-    g4.to_csv(GOLD_DIR / G4_FINES, index=False)
+    g4.to_csv(out_dir / G4_FINES, index=False)
 
     return {
         G1_MONTH_BRANCH: g1,

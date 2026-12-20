@@ -35,9 +35,9 @@ def _silver():
     return {"branches": branches, "items": items, "loans": loans}
 
 
-def test_gold_reconciles_and_grain_unique():
+def test_gold_reconciles_and_grain_unique(tmp_path):
     silver = _silver()
-    gold = build_gold(silver)
+    gold = build_gold(silver, out_dir=tmp_path)
     checks = check_gold(gold, silver)
     failures = [c for c in checks if not c["passed"]]
     assert failures == []
@@ -48,9 +48,9 @@ def test_gold_reconciles_and_grain_unique():
     assert round(float(gold[G4_FINES]["total_fine_gbp"].sum()), 2) == 1.00
 
 
-def test_g2_counts_valid_returns_only():
+def test_g2_counts_valid_returns_only(tmp_path):
     silver = _silver()
-    gold = build_gold(silver)
+    gold = build_gold(silver, out_dir=tmp_path)
     # Two valid returns (L1, L2), one late (L2); the open loan L3 is excluded.
     g2b = gold[G2_LATE_BRANCH]
     g2m = gold[G2_LATE_MONTH]
