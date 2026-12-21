@@ -20,6 +20,7 @@ def check_silver(tables: dict[str, pd.DataFrame]) -> list[dict]:
 
     # ---- members
     checks.append(record("member_id unique", mask_unique(members, "member_id"), "fail"))
+    checks.append(record("member_id not null", mask_not_null(members, "member_id"), "fail"))
     checks.append(record("member join_date parsed", mask_not_null(members, "join_date"), "fail"))
     checks.append(record("member age_band accepted",
                          mask_accepted(members, "age_band",
@@ -36,11 +37,15 @@ def check_silver(tables: dict[str, pd.DataFrame]) -> list[dict]:
 
     # ---- items
     checks.append(record("item_id unique", mask_unique(items, "item_id"), "fail"))
+    checks.append(record("item_id not null", mask_not_null(items, "item_id"), "fail"))
     checks.append(record("item_type accepted",
                          mask_accepted(items, "item_type", ITEM_TYPES), "fail"))
     checks.append(record("item replacement_cost present",
                          mask_not_null(items, "replacement_cost"), "flag",
                          "missing cost retained"))
+    checks.append(record("item replacement cost non-negative",
+                         items["cost_is_negative"], "flag",
+                         "negative cost retained and flagged"))
     checks.append(record("item category recognised",
                          mask_accepted(items, "category",
                                        ["Fiction", "Non-fiction", "Children", "Reference",
@@ -51,6 +56,7 @@ def check_silver(tables: dict[str, pd.DataFrame]) -> list[dict]:
 
     # ---- loans
     checks.append(record("loan_id unique", mask_unique(loans, "loan_id"), "fail"))
+    checks.append(record("loan_id not null", mask_not_null(loans, "loan_id"), "fail"))
     checks.append(record("loan branch resolved", mask_not_null(loans, "branch_id"), "fail"))
     checks.append(record("loan loan_date parsed", mask_not_null(loans, "loan_date"), "fail"))
     checks.append(record("loan due_date parsed", mask_not_null(loans, "due_date"), "fail"))
@@ -64,6 +70,8 @@ def check_silver(tables: dict[str, pd.DataFrame]) -> list[dict]:
     checks.append(record("fine negative", loans["fine_is_negative"], "flag"))
     checks.append(record("fine above cap", loans["fine_above_cap"], "flag"))
     checks.append(record("return before loan", loans["return_before_loan"], "flag"))
+    checks.append(record("due date before loan date", loans["due_before_loan"], "flag",
+                         "due date earlier than loan date; retained for review"))
     checks.append(record("loan before join", loans["loan_before_join"], "flag"))
     checks.append(record("return_date missing (still out/lost)",
                          mask_not_null(loans, "return_date"), "flag"))

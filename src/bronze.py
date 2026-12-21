@@ -13,7 +13,14 @@ from pathlib import Path
 
 import pandas as pd
 
-from config.settings import BRONZE_DIR, EXPECTED_RAW_ROWS, MONEY_COLUMNS, RAW_DIR, RAW_FILES
+from config.settings import (
+    BRONZE_DIR,
+    EXPECTED_RAW_ROWS,
+    MONEY_COLUMNS,
+    RAW_DIR,
+    RAW_FILES,
+    REQUIRED_COLUMNS,
+)
 from src.parsing import detect_non_gbp_marker
 
 
@@ -71,6 +78,15 @@ def check_bronze(manifest: dict) -> list[dict]:
             "bad_rows": 0 if ok else abs(meta["rows"] - meta["expected_rows"]),
             "note": f"saw {meta['rows']}, expected {meta['expected_rows']}",
             "passed": ok,
+        })
+        missing = [c for c in REQUIRED_COLUMNS[name] if c not in meta["columns"]]
+        checks.append({
+            "check": f"required columns present {name}",
+            "action": "fail",
+            "bad_rows": len(missing),
+            "note": ("missing: " + ", ".join(missing)) if missing
+                    else "all required columns present",
+            "passed": not missing,
         })
         markers = meta.get("non_gbp_markers", 0)
         checks.append({

@@ -25,6 +25,17 @@ EXPECTED_RAW_ROWS = {
     "loans": 6060,
 }
 
+# Required source columns per table; bronze fails if any are missing on read.
+REQUIRED_COLUMNS = {
+    "branches": ["branch_id", "branch_name", "area", "opened_year"],
+    "members": ["member_id", "join_date", "age_band", "membership_type",
+                "home_branch_id", "postcode"],
+    "items": ["item_id", "title", "item_type", "category",
+              "replacement_cost", "home_branch_id"],
+    "loans": ["loan_id", "member_id", "item_id", "branch", "loan_date",
+              "due_date", "return_date", "fine_charged"],
+}
+
 # My layout: loans holds the branch NAME in column "branch" (not an id).
 LOANS_BRANCH_COL = "branch"
 

@@ -37,6 +37,19 @@ def test_unknown_category_kept():
     assert out.loc[out["item_id"] == "I0004", "category"].iloc[0] == "Unknown"
 
 
+def test_negative_cost_flagged():
+    raw = pd.DataFrame({
+        "item_id": ["I0010"],
+        "title": ["X"],
+        "item_type": ["Book"],
+        "category": ["fiction"],
+        "replacement_cost": ["-5.00"],
+        "home_branch_id": ["B01"],
+    })
+    out = clean_items(raw)
+    assert bool(out["cost_is_negative"].iloc[0])
+
+
 def test_conflicting_item_rows_flagged_and_kept():
     raw = pd.DataFrame({
         "item_id": ["I0001", "I0001"],

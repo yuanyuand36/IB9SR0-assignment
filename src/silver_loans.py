@@ -52,6 +52,10 @@ def clean_loans(
     df["fine_is_negative"] = df["fine_charged"].notna() & (df["fine_charged"] < 0)
     df["fine_above_cap"] = df["fine_charged"].notna() & (df["fine_charged"] > FINE_CAP_GBP)
     df["return_before_loan"] = df["return_date"].notna() & (df["return_date"] < df["loan_date"])
+    df["due_before_loan"] = (
+        df["due_date"].notna() & df["loan_date"].notna()
+        & (df["due_date"] < df["loan_date"])
+    )
     df["valid_return"] = df["return_date"].notna() & ~df["return_before_loan"]
     df["is_late"] = df["valid_return"] & (df["return_date"] > df["due_date"])
 

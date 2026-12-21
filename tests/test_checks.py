@@ -1,5 +1,7 @@
 import pandas as pd
 
+from config.settings import REQUIRED_COLUMNS
+from src.bronze import check_bronze
 from src.checks import mask_unique, mask_not_null, mask_accepted, mask_fk
 from src.gold_checks import _grain_unique
 
@@ -38,3 +40,24 @@ def test_grain_unique_detects_duplicate_key():
     })
     result = _grain_unique(dup, ["month", "branch_id"], "G1")
     assert result["passed"] is False
+
+
+def test_bronze_flags_missing_required_column():
+    manifest = {"tables": {"loans": {
+        "columns": ["loan_id", "member_id"],
+        "rows": 1, "expected_rows": 6060,
+    }}}
+    checks = check_bronze(manifest)
+    schema = [c for c in checks if c["check"] == "required columns present loans"]
+    assert schema[0]["passed"] is False
+    assert schema[0]["bad_rows"] > 0
+
+
+def test_bronze_passes_when_all_columns_present():
+    manifest = {"tables": {"loans": {
+        "columns": REQUIRED_COLUMNS["loans"],
+        "rows": 6060, "expected_rows": 6060,
+    }}}
+    checks = check_bronze(manifest)
+    schema = [c for c in checks if c["check"] == "required columns present loans"]
+    assert schema[0]["passed"] is True

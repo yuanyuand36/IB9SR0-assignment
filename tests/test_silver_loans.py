@@ -120,6 +120,22 @@ def test_late_without_fine_flag():
     assert bool(by.loc["L3", "late_no_fine"]) is True
 
 
+def test_due_before_loan_flag():
+    b, m, i = _refs()
+    raw = pd.DataFrame({
+        "loan_id": ["L7"],
+        "member_id": ["M00001"],
+        "item_id": ["I0001"],
+        "branch": ["abbeygate"],
+        "loan_date": ["2025-05-10"],
+        "due_date": ["2025-05-01"],
+        "return_date": [""],
+        "fine_charged": ["0.00"],
+    })
+    out = clean_loans(raw, b, m, i)
+    assert bool(out["due_before_loan"].iloc[0])
+
+
 def test_unknown_branch_leaves_unresolved():
     b, m, i = _refs()
     raw = pd.DataFrame({

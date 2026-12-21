@@ -19,6 +19,9 @@ def clean_items(raw: pd.DataFrame) -> pd.DataFrame:
     df["category"] = df["category"].map(normalise_category)
     df["item_type"] = df["item_type"].map(clean_label)  # keep DVD, do not title-case
     df["replacement_cost"] = df["replacement_cost"].map(parse_money)
+    df["cost_is_negative"] = df["replacement_cost"].notna() & (
+        df["replacement_cost"] < 0
+    )
 
     df = df.drop_duplicates()
     sig_cols = ["item_type", "category", "replacement_cost", "home_branch_id"]
